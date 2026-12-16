@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Kamila Szewczyk
+# SPDX-License-Identifier: AGPL-3.0-only
+
 const LIT_BITS = 11
 const DIST_BITS = 8
 const CL_BITS = 7

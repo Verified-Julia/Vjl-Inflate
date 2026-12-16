@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Kamila Szewczyk
+SPDX-License-Identifier: AGPL-3.0-only
+-/
+
 import VjlInflate.Copy
 import Mathlib.Algebra.Order.BigOperators.Group.List
 

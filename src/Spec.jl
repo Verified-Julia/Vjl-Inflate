@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Kamila Szewczyk
+# SPDX-License-Identifier: AGPL-3.0-only
+
 @spec inflate_byte(d::Vector{UInt8}, i::Int64) = 1 <= i <= length(d) ? d[i] + 0 : 0
 
 @spec function inflate_code_bits(d::Vector{UInt8}, p::Int64, n::Int64)

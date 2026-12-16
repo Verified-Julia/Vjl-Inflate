@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Kamila Szewczyk
+# SPDX-License-Identifier: AGPL-3.0-only
+
 using Libdl, VjlInflate
 
 include(joinpath(@__DIR__, "..", "test", "zlib.jl"))
