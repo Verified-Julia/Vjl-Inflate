@@ -1,0 +1,20 @@
+name = "VjlInflate"
+uuid = "20100625-09e5-49f8-b8f4-f7f17f07053d"
+version = "0.1.0"
+
+[deps]
+VJLContracts = "b522032a-a50e-49fe-90c9-ff972acb8213"
+
+[sources]
+VJLContracts = {url = "https://github.com/Verified-Julia/Vjl.git", subdir = "contracts", rev = "main"}
+
+[compat]
+julia = "1.13"
+
+[extras]
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+Zlib_jll = "83775a58-1f1d-513f-b197-d71354ab007a"
+
+[targets]
+test = ["Random", "Test", "Zlib_jll"]

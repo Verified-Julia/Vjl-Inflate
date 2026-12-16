@@ -1,0 +1,4 @@
+.vjl/
+Manifest*.toml
+vjl/receipt.tsv
+*.log

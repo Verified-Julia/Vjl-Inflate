@@ -1,0 +1,9 @@
+[deps]
+Libdl = "8f399da3-3557-5675-b5ff-fb832c97cbdb"
+VJLContracts = "b522032a-a50e-49fe-90c9-ff972acb8213"
+VjlInflate = "20100625-09e5-49f8-b8f4-f7f17f07053d"
+Zlib_jll = "83775a58-1f1d-513f-b197-d71354ab007a"
+
+[sources]
+VJLContracts = {url = "https://github.com/Verified-Julia/Vjl.git", subdir = "contracts", rev = "main"}
+VjlInflate = {path = ".."}

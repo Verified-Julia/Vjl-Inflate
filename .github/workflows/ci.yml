@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      vjl_ref:
+        description: Branch, tag or commit of Vjl to test against
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clone Vjl
+        uses: actions/checkout@v4
+        with:
+          repository: Verified-Julia/Vjl
+          ref: ${{ inputs.vjl_ref || 'main' }}
+          token: ${{ secrets.VJL_TOKEN || github.token }}
+          path: .vjl
+      - name: Vjl revision
+        id: vjl
+        run: |
+          git -C .vjl log -1 --format='Vjl %H, %cI: %s' | tee -a "$GITHUB_STEP_SUMMARY"
+          sed -n 's/^JULIA_VERSION=/julia=/p' .vjl/scripts/common.sh >> "$GITHUB_OUTPUT"
+      - name: Sandbox prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: ${{ steps.vjl.outputs.julia }}
+      - uses: julia-actions/cache@v2
+      - uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.vjl/lean-toolchain') }}
+      - uses: actions/cache@v4
+        with:
+          path: .vjl/.lake/build
+          key: lake-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.vjl/lean-toolchain', '.vjl/lake-manifest.json') }}-${{ hashFiles('.vjl/lean/**') }}
+          restore-keys: lake-build-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.vjl/lean-toolchain', '.vjl/lake-manifest.json') }}-
+      - name: Install Vjl
+        run: scripts/install-vjl.sh
+      - run: echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Use the contracts package of the cloned Vjl
+        run: julia --project -e 'using Pkg; Pkg.develop(path = ".vjl/contracts")'
+      - name: Test and verify
+        run: julia --project -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
+
+  cleanup:
+    if: always() && github.event.pull_request.head.repo.fork != true
+    needs: [verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      API: repos/${{ github.repository }}/actions/artifacts
+    steps:
+      - name: Delete all stored artifacts
+        run: |
+          set -o pipefail
+          gh api --paginate "$API?per_page=100" --jq '.artifacts[].id' > artifacts
+          while read -r id; do gh api -X DELETE "$API/$id" < /dev/null; done < artifacts
+          echo "deleted $(wc -l < artifacts) artifacts"
